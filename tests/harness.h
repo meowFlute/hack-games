@@ -37,23 +37,23 @@ static void load(const char *path)
     ticks = (uint16_t *)find("ticks");
 }
 
-/* Hold these buttons for a frame; returns how many instructions it took. */
+/* Hold these buttons for a frame; returns how many instructions it took. It ends just
+ * after `ticks` has changed, before the game reads the buttons: the first time that place is
+ * found step by step, then there is a breakpoint. */
 static uint64_t frame(uint16_t buttons)
 {
+    static bool found;
     uint64_t before = h->cycles;
     uint16_t now = *ticks;
     hack_set_key(h, buttons ? (uint16_t)(PAD | buttons) : 0);
     while (*ticks == now) {
-        HackStatus s = hack_run(h, 8);          /* stop before it reads the buttons */
-        if (s != HACK_STOP_MAX) {
-            fprintf(stderr, "stopped at %u: %s\n", h->pc, hack_status_str(s));
-            exit(1);
-        }
-        if (h->cycles - before > 3000000000u) {
-            fprintf(stderr, "no frame for 5 minutes of the machine's time\n");
+        HackStatus s = found ? hack_run(h, 3000000000u) : hack_step(h);
+        if (s != HACK_OK && s != HACK_STOP_BREAK) {
+            fprintf(stderr, "no frame; stopped at %u: %s\n", h->pc, hack_status_str(s));
             exit(1);
         }
     }
+    if (!found) hack_set_bp(h, h->pc, found = true);
     return h->cycles - before;
 }
 
