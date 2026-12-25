@@ -31,6 +31,6 @@ where `HACKCC` and `HACKEMU` say.
 ## Licences
 
 Ours is in [LICENSE](LICENSE). Parts by others keep theirs, printed in full at the top of the
-file: the rules in `2048.c` (Maurits van der Schee, MIT), `mcu-max.c` (Gissio, after
-micro-Max by H.G. Muller, MIT) and `robots.c` (Ken Arnold and the University of California,
-BSD).
+file: the rules in `2048.c` (Maurits van der Schee, MIT) and `robots.c` (Ken Arnold and the University of California,
+BSD). The submodule `mcu-max` (Gissio, after micro-Max by H.G. Muller) is under the MIT
+licence, in its own `LICENSE`.

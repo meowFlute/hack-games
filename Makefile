@@ -24,7 +24,14 @@ $(GAMES:=.elf): %.elf: %.c common.c common.h $(RUNTIME)
 $(GAMES:=.asm): %.asm: %.c common.c common.h $(RUNTIME)
 	$(CC_HACK) $(filter-out $(RUNTIME), $(filter %.c, $^)) -o $@
 
-chess.elf chess.asm: mcu-max.c mcu-max.h
+# The chess engine is a submodule, compiled as it is; mcu-max-hack/ has the headers it needs.
+ENGINE = mcu-max/src/mcu-max.c
+ENGINE_FLAGS = --std=c99 -Imcu-max-hack -Imcu-max/src
+chess.elf chess.asm: $(ENGINE) $(wildcard mcu-max-hack/*.h)
+chess.elf chess.asm: CC_HACK += $(ENGINE_FLAGS)
+
+$(ENGINE):
+	git submodule update --init mcu-max
 
 %.hex: %.elf
 	$(HACKCC)/binutils/hack-objcopy $< $@
@@ -43,12 +50,26 @@ $(GAMES:%=test-%): test-%: %.elf tests/%.c tests/harness.h
 	$(CHECK) tests/$*.c $(CORE) -lm -o tests/$*.run
 	tests/$*.run $<
 
+# the engine plays the same moves here and there
+test-chess: test-engine
+test-engine: tests/engine.elf tests/engine.run
+	@here=$$(tests/engine.run); \
+	there=$$($(HACKEMU)/emulator/hackemu -n 2000000000 -d R13 $< 2>&1 | \
+	    sed -n 's/^RAM.*= *\([-0-9]*\) .*/\1/p'); \
+	echo "engine: $$there on the Hack, $$here here"; test "$$here" = "$$there"
+
+tests/engine.elf: tests/engine.c $(ENGINE) $(wildcard mcu-max-hack/*.h) $(RUNTIME)
+	$(CC_HACK) $(ENGINE_FLAGS) -w $< $(ENGINE) -o $@
+
+tests/engine.run: tests/engine.c $(ENGINE)
+	gcc -O2 -w -Imcu-max/src $^ -o $@
+
 # make play, or make play GAME=hacktris
 GAME ?= invaders
 play: $(GAME).elf
 	$(HACKEMU)/gui/hackgui $<
 
 clean:
-	rm -f *.elf *.hex *.hack *.asm tests/play tests/*.run
+	rm -f *.elf tests/*.elf *.hex *.hack *.asm tests/play tests/*.run
 
-.PHONY: all test play clean $(ALL:%=test-%)
+.PHONY: all test test-engine play clean $(ALL:%=test-%)

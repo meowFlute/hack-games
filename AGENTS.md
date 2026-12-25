@@ -37,9 +37,10 @@ tests/pong.run pong.elf screen.pbm      # the same, with a picture of the screen
   that went down) and `wait_button()`. All games but invaders use it.
 - `invaders.c` stands alone. One loop per frame (about 160,000 instructions, which
   `tests/play.c` relies on). Sprites are 16 pixels wide, in `const` arrays.
-- `mcu-max.c` is the chess engine, `chess.c` the board. Upstream's code is changed as little
-  as possible; its header says how. Its bytes became `int`, not `unsigned`: comparisons rely
-  on signed arithmetic. It plays the same moves as upstream with the same limits.
+- `mcu-max/` is the chess engine, a submodule of upstream's repository: do not change it.
+  `chess.c` is the board. `mcu-max-hack/` has the headers it needs and hackcc lacks. There,
+  `uint8_t` is `int`, not `unsigned`: comparisons rely on signed arithmetic. `make
+  test-engine` compares its moves on the Hack with those on the PC; run it after updating.
 - `2048.c`, `robots.c`: the rules are upstream's code, drawing and keys are ours. Keep the
   notices at the top of these files.
 

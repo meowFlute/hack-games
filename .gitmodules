@@ -1,0 +1,3 @@
+[submodule "mcu-max"]
+	path = mcu-max
+	url = https://github.com/Gissio/mcu-max

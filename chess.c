@@ -1,4 +1,4 @@
-/* chess.c -- against mcu-max, a chess engine for small machines (mcu-max.c).
+/* chess.c -- against mcu-max, a chess engine for small machines (mcu-max/).
  *
  * The arrows move the frame, A (space) takes a piece and puts it down, B (x) lets it go,
  * START twice gives up.  Dots show where the piece may go; castle by moving the king two
@@ -33,7 +33,7 @@ static const unsigned int art[6][16] = {
  * a dark square */
 static unsigned int body[6][64], line[6][64], rim[6][64];
 
-/* nodes and depth of a search: about 1, 2 and 8 seconds */
+/* nodes and depth of a search: about 1, 3 and 10 seconds */
 static const int nodes[3] = {30, 300, 1500};
 static const int depths[3] = {2, 3, 4};
 
