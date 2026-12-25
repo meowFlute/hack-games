@@ -123,12 +123,12 @@ static const unsigned int *picture(int i)
 	return i < 3 * COLUMNS ? crab[pose] : octopus[pose];
 }
 
-/* One frame lasts about 1/60 s. */
+/* One frame lasts about 1/60 s, with 9 cycles for each turn as hackcc -O1 compiles it. */
 static void wait_frame(void)
 {
 	volatile int i;
 
-	for (i = 0; i < 11000; i++)
+	for (i = 0; i < 14650; i++)
 		;
 }
 
