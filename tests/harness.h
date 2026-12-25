@@ -1,0 +1,81 @@
+/* harness.h -- run a game in the emulator with a virtual controller, reading its
+ * variables by name.  A frame lasts until the game has called frame() of common.c. */
+#ifndef HARNESS_H
+#define HARNESS_H
+
+#include "hack.h"
+#include "hackmap.h"
+
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+
+enum { PAD = 0x8000, B = 1, Y = 2, START = 8, UP = 16, DOWN = 32, LEFT = 64, RIGHT = 128, A = 0x100, X = 0x200 };
+
+static Hack *h;
+static HackMap *map;
+static const uint16_t *ticks;
+static int failures;
+
+static int16_t *find(const char *name)
+{
+    for (int i = 0; i < map->nvars; i++)
+        if (!strcmp(hackmap_c_name(map->vars[i].name), name)) return (int16_t *)&h->ram[map->vars[i].addr];
+    fprintf(stderr, "no variable %s\n", name);
+    exit(2);
+}
+
+static void load(const char *path)
+{
+    char err[600];
+    setvbuf(stdout, NULL, _IOLBF, 0);
+    h = hack_new(NULL);
+    if (hack_load_file(h, path, err, sizeof err) < 0 || !(map = hackmap_load(path, err, sizeof err))) {
+        fprintf(stderr, "%s\n", err);
+        exit(2);
+    }
+    ticks = (uint16_t *)find("ticks");
+}
+
+/* Hold these buttons for a frame; returns how many instructions it took. */
+static uint64_t frame(uint16_t buttons)
+{
+    uint64_t before = h->cycles;
+    uint16_t now = *ticks;
+    hack_set_key(h, buttons ? (uint16_t)(PAD | buttons) : 0);
+    while (*ticks == now) {
+        HackStatus s = hack_run(h, 8);          /* stop before it reads the buttons */
+        if (s != HACK_STOP_MAX) {
+            fprintf(stderr, "stopped at %u: %s\n", h->pc, hack_status_str(s));
+            exit(1);
+        }
+        if (h->cycles - before > 3000000000u) {
+            fprintf(stderr, "no frame for 5 minutes of the machine's time\n");
+            exit(1);
+        }
+    }
+    return h->cycles - before;
+}
+
+static inline void frames(int n) { while (n--) frame(0); }
+
+/* Press and let go. */
+static inline void press(uint16_t buttons) { frame(buttons); frame(buttons); frame(0); frame(0); }
+
+static inline uint32_t long_at(const int16_t *p) { return (uint16_t)p[0] | (uint32_t)(uint16_t)p[1] << 16; }
+
+static inline void picture(const char *path)
+{
+    FILE *f = fopen(path, "w");
+    if (!f) return;
+    fprintf(f, "P1 512 256\n");
+    for (int y = 0; y < 256; y++) for (int x = 0; x < 512; x++) fprintf(f, x < 511 ? "%d " : "%d\n", hack_pixel(h, x, y));
+    fclose(f);
+}
+
+static inline void check(bool good, const char *what)
+{
+    if (!good) failures++, printf("FAIL: %s\n", what);
+}
+
+#endif

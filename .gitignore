@@ -1,3 +1,4 @@
 *.elf
 *.hex
 /tests/play
+/tests/*.run
