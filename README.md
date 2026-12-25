@@ -25,6 +25,9 @@ where `HACKCC` and `HACKEMU` say.
     make play GAME=hacktris       # in hackgui
     make -j4 test               # programs play with a virtual controller
 
+`make` also writes `NAME.hack` and `NAME.asm`, which can be loaded in the CPU emulator of the
+[nand2tetris web IDE](https://nand2tetris.github.io/web-ide/).
+
 ## Licences
 
 Ours is in [LICENSE](LICENSE). Parts by others keep theirs, printed in full at the top of the

@@ -1,4 +1,5 @@
-# make        .hex files for hackgui, and .elf files for hackdbg
+# make        .hex files for hackgui, .elf files for hackdbg, and .hack and .asm files
+#             for the nand2tetris web IDE
 # make play   in the emulator window; make play GAME=hacktris
 # make test   programs play the games; make test-hacktris
 # hackcc and hackemu are repositories of their own, expected beside this one.
@@ -11,17 +12,24 @@ RUNTIME = $(wildcard $(HACKCC)/toolchain/runtime/*) $(wildcard $(HACKCC)/toolcha
 CORE    = $(addprefix $(HACKEMU)/emulator/, hack.c hackmap.c hackelf.c hackvar.c)
 CHECK   = gcc -O2 -std=c11 -D_POSIX_C_SOURCE=200809L -I$(HACKEMU)/emulator
 
-all: $(ALL:=.hex) $(ALL:=.elf)
+all: $(ALL:=.hex) $(ALL:=.elf) $(ALL:=.hack) $(ALL:=.asm)
 
-invaders.elf: invaders.c $(RUNTIME)
+# hack-cc writes the format that the suffix tells; .asm cannot be converted from .elf
+invaders.elf invaders.asm: invaders.c $(RUNTIME)
 	$(CC_HACK) $< -o $@
 
 $(GAMES:=.elf): %.elf: %.c common.c common.h $(RUNTIME)
 	$(CC_HACK) $(filter-out $(RUNTIME), $(filter %.c, $^)) -o $@
 
-chess.elf: mcu-max.c mcu-max.h
+$(GAMES:=.asm): %.asm: %.c common.c common.h $(RUNTIME)
+	$(CC_HACK) $(filter-out $(RUNTIME), $(filter %.c, $^)) -o $@
+
+chess.elf chess.asm: mcu-max.c mcu-max.h
 
 %.hex: %.elf
+	$(HACKCC)/binutils/hack-objcopy $< $@
+
+%.hack: %.elf
 	$(HACKCC)/binutils/hack-objcopy $< $@
 
 # programs play the games with a virtual controller; test-pong, ... for one of them
@@ -41,6 +49,6 @@ play: $(GAME).elf
 	$(HACKEMU)/gui/hackgui $<
 
 clean:
-	rm -f *.elf *.hex tests/play tests/*.run
+	rm -f *.elf *.hex *.hack *.asm tests/play tests/*.run
 
 .PHONY: all test play clean $(ALL:%=test-%)

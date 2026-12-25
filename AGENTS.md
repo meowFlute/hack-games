@@ -7,7 +7,7 @@ Needs [hackcc](https://github.com/meowFlute/hackcc) and
 where `HACKCC` and `HACKEMU` say. All of them are submodules of nand2tetris_verilog.
 
 ```sh
-make            # GAME.elf (with debug information) and GAME.hex
+make            # GAME.elf (with debug information), GAME.hex, and GAME.hack and GAME.asm for the web IDE
 make play GAME=pong     # in hackgui
 make -j4 test           # tests/NAME.c plays each game with a virtual controller
 make test-pong          # one of them

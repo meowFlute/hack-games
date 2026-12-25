@@ -1,4 +1,6 @@
 *.elf
 *.hex
+*.hack
+*.asm
 /tests/play
 /tests/*.run
